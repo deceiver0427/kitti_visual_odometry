@@ -17,6 +17,7 @@ data/
 *.docx
 *.doc
 *.pdf
+outputs/resume_render_kitti/
 
 # OS/editor files
 .DS_Store
