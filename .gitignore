@@ -1,0 +1,28 @@
+# Python cache and local test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+pytest-of-*/
+
+# Local datasets and downloaded archives
+data/
+*.zip
+*.bag
+*.tar
+*.tar.gz
+*.7z
+*.rar
+
+# Personal documents and rendered private files
+*.docx
+*.doc
+*.pdf
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Keep generated experiment artifacts small and intentional.
+# If an output file is too large or private, move it out of outputs/ before publishing.

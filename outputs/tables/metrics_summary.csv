@@ -1,0 +1,9 @@
+metric,value
+absolute_mean_m,6.860635349634631
+absolute_rmse_m,8.43322875011535
+absolute_max_m,18.92339633527547
+relative_mean_m,0.16646562350424396
+relative_rmse_m,0.24162430944540025
+relative_max_m,1.306005789321732
+frame_count,200.0
+failed_pairs,0.0
