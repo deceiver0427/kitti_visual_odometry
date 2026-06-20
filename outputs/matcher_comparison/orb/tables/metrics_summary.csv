@@ -1,0 +1,15 @@
+metric,value
+absolute_mean_m,1.9953625197261755
+absolute_rmse_m,2.1770388963143374
+absolute_max_m,3.1265840963040814
+relative_mean_m,0.16651825920446323
+relative_rmse_m,0.3348510620983204
+relative_max_m,1.306005789321732
+frame_count,50.0
+attempted_pairs,49.0
+successful_pairs,49.0
+failed_pairs,0.0
+success_rate,1.0
+mean_good_matches,1113.408163265306
+mean_inliers,827.5714285714286
+mean_inlier_ratio_successful,0.7395232034496568

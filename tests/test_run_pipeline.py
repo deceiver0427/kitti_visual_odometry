@@ -57,6 +57,7 @@ def test_save_feature_match_sample_writes_to_unicode_output(monkeypatch, tmp_pat
 
 def test_run_writes_outputs_and_handles_insufficient_matches(monkeypatch, tmp_path):
     from src import run_pipeline
+    from src.matchers import MatchResult
 
     def write_bytes_with_parent(output, content):
         output.parent.mkdir(parents=True, exist_ok=True)
@@ -90,12 +91,15 @@ def test_run_writes_outputs_and_handles_insufficient_matches(monkeypatch, tmp_pa
     monkeypatch.setattr(run_pipeline, "load_calibration", fake_load_calibration)
     monkeypatch.setattr(run_pipeline, "load_poses", lambda path: gt_poses)
     monkeypatch.setattr(run_pipeline, "load_gray", lambda path: np.zeros((8, 8), dtype=np.uint8))
-    monkeypatch.setattr(
-        run_pipeline,
-        "detect_and_compute",
-        lambda image: ([], np.empty((0, 32), dtype=np.uint8)),
-    )
-    monkeypatch.setattr(run_pipeline, "match_descriptors", lambda previous, current, ratio_test=0.75: [])
+
+    class EmptyMatcher:
+        name = "fake"
+
+        def match(self, previous_image, current_image):
+            empty = np.empty((0, 2), dtype=np.float32)
+            return MatchResult("fake", empty, empty.copy(), [], [], [])
+
+    monkeypatch.setattr(run_pipeline, "build_matcher", lambda name: EmptyMatcher())
     monkeypatch.setattr(
         run_pipeline,
         "save_trajectory_plot",
@@ -113,11 +117,19 @@ def test_run_writes_outputs_and_handles_insufficient_matches(monkeypatch, tmp_pa
         max_frames=2,
         min_matches=10,
         camera="P0",
+        matcher_name="fake",
     )
 
     assert seen["camera"] == "P0"
     assert seen["calibration_camera"] == "P0"
     assert metrics_df["value"].notna().all()
+    metrics = dict(zip(metrics_df["metric"], metrics_df["value"]))
+    assert metrics["attempted_pairs"] == 1
+    assert metrics["successful_pairs"] == 0
+    assert metrics["failed_pairs"] == 1
+    assert metrics["success_rate"] == 0.0
+    assert metrics["mean_good_matches"] == 0.0
+    assert metrics["mean_inliers"] == 0.0
     assert (tmp_path / "figures" / "trajectory_comparison.png").read_bytes() == b"plot"
     assert (tmp_path / "figures" / "translation_error_curve.png").read_bytes() == b"curve"
     assert (tmp_path / "tables" / "metrics_summary.csv").exists()
@@ -145,6 +157,7 @@ def test_build_parser_defaults_and_help(capsys):
     assert args.data_root == run_pipeline.config.DATA_ROOT
     assert args.min_matches == run_pipeline.config.MIN_MATCH_COUNT
     assert args.camera == run_pipeline.config.DEFAULT_CAMERA
+    assert args.matcher == run_pipeline.config.DEFAULT_MATCHER
 
     with pytest.raises(SystemExit) as exc_info:
         parser.parse_args(["--help"])
@@ -156,6 +169,7 @@ def test_build_parser_defaults_and_help(capsys):
     assert "--data-root" in help_output
     assert "--min-matches" in help_output
     assert "--camera" in help_output
+    assert "--matcher" in help_output
 
 
 def test_write_report_marks_feature_match_sample_generated(tmp_path):
